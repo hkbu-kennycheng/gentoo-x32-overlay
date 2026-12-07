@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>kennycheng@hkbu.edu.hk</email>
+		<name>Kenny Cheng</name>
+	</maintainer>
+	<use>
+		<flag name="npm">Install bundled npm and npx under /opt/cork-bin for cork npm/npx commands</flag>
+		<flag name="static">Use the fully statically linked release archive (no dynamic .node addon dlopen)</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">hkbu-kennycheng/cork</remote-id>
+	</upstream>
+</pkgmetadata>
