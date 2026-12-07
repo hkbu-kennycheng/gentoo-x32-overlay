@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>kennycheng@hkbu.edu.hk</email>
+		<name>Kenny Cheng</name>
+	</maintainer>
+	<use>
+		<flag name="sightglass">Build and install the Sightglass benchmark engine shared library (libwasm_x32_sightglass.so)</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">hkbu-kennycheng/wasm-x32</remote-id>
+	</upstream>
+</pkgmetadata>
