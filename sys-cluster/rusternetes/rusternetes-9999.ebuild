@@ -79,8 +79,7 @@ src_compile() {
 
 	local myargs=( -p rusternetes --no-default-features )
 	if [[ ${#features[@]} -gt 0 ]]; then
-		local IFS=","
-		myargs+=( --features "${features[*]}" )
+		myargs+=( --features "$(IFS=,; echo "${features[*]}")" )
 	fi
 
 	cargo_src_compile "${myargs[@]}"
