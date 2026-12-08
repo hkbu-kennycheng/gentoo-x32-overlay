@@ -56,7 +56,7 @@ src_compile() {
 	cargo_src_compile -p kiri --bin kiri --bin kiri-docker-socket
 
 	if use gui; then
-		local target_dir="$(cargo_target_dir)"
+		local target_dir="${CARGO_TARGET_DIR:-target}/${CARGO_BUILD_TARGET:+${CARGO_BUILD_TARGET}/}$(usex debug debug release)"
 		cp "${target_dir}/kiri" "${T}/kiri" || die
 		cp "${target_dir}/kiri-docker-socket" "${T}/kiri-docker-socket" || die
 
@@ -81,7 +81,7 @@ src_install() {
 				newicon -s "${size}" "brand/icon/png/kiri-app-icon-${size}.png" kiri.png
 		done
 	else
-		local target_dir="$(cargo_target_dir)"
+		local target_dir="${CARGO_TARGET_DIR:-target}/${CARGO_BUILD_TARGET:+${CARGO_BUILD_TARGET}/}$(usex debug debug release)"
 		dobin "${target_dir}/kiri" "${target_dir}/kiri-docker-socket"
 	fi
 
