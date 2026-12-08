@@ -1,0 +1,78 @@
+# Copyright 1999-2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+RUST_MIN_VER="1.85.0"
+RUST_MULTILIB=1
+
+inherit cargo git-r3 toolchain-funcs x32-rust
+
+DESCRIPTION="OCI container runtime written in Rust"
+HOMEPAGE="https://youki-dev.github.io/youki/ https://github.com/youki-dev/youki"
+EGIT_REPO_URI="https://github.com/youki-dev/youki.git"
+
+LICENSE="Apache-2.0"
+SLOT="0"
+IUSE="abi_x86_x32 +cgroupsv2-devices +seccomp +systemd +v1 +v2"
+REQUIRED_USE="systemd? ( v2 cgroupsv2-devices )"
+
+RDEPEND="
+	cgroupsv2-devices? (
+		sys-libs/zlib:=
+		virtual/libelf:=
+	)
+	seccomp? ( sys-libs/libseccomp:= )
+	systemd? ( sys-apps/systemd )
+"
+DEPEND="${RDEPEND}"
+BDEPEND="virtual/pkgconfig"
+
+QA_FLAGS_IGNORED="usr/bin/youki"
+
+src_unpack() {
+	git-r3_src_unpack
+	cargo_live_src_unpack
+}
+
+src_prepare() {
+	default
+
+	if x32_rust_is_x32; then
+		# x32_rust_patch_ring_vendor expects vendored crates under ${S}/vendor
+		ln -sfn "${ECARGO_VENDOR}" "${S}/vendor" || die
+		x32_rust_patch_ring_vendor
+		rm -f "${S}/vendor" || die
+	fi
+}
+
+src_configure() {
+	x32_rust_export_env
+
+	export CC="$(tc-getCC)"
+	export AR="$(tc-getAR)"
+
+	cargo_src_configure
+}
+
+src_compile() {
+	local features=()
+	use v1 && features+=( v1 )
+	use v2 && features+=( v2 )
+	use systemd && features+=( systemd )
+	use cgroupsv2-devices && features+=( cgroupsv2_devices )
+	use seccomp && features+=( seccomp )
+
+	local myargs=( -p youki --bin youki --no-default-features )
+	if [[ ${#features[@]} -gt 0 ]]; then
+		local IFS=","
+		myargs+=( --features "${features[*]}" )
+	fi
+
+	cargo_src_compile "${myargs[@]}"
+}
+
+src_install() {
+	dobin "$(cargo_target_dir)/youki"
+	dodoc README.md
+}

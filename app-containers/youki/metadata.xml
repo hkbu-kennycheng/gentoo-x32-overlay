@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>kennycheng@hkbu.edu.hk</email>
+		<name>Kenny Cheng</name>
+	</maintainer>
+	<use>
+		<flag name="cgroupsv2-devices">Enable eBPF device controller support for cgroups v2</flag>
+		<flag name="seccomp">Enable seccomp syscall filtering via sys-libs/libseccomp</flag>
+		<flag name="systemd">Enable systemd cgroup driver support</flag>
+		<flag name="v1">Enable cgroups v1 support</flag>
+		<flag name="v2">Enable cgroups v2 support</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">youki-dev/youki</remote-id>
+	</upstream>
+</pkgmetadata>
