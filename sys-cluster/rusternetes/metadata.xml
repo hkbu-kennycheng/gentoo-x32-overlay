@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>kennycheng@hkbu.edu.hk</email>
+		<name>Kenny Cheng</name>
+	</maintainer>
+	<use>
+		<flag name="components">Build and install standalone component binaries under /usr/libexec/rusternetes</flag>
+		<flag name="redb">Enable embedded redb storage backend with --serve-etcd support</flag>
+		<flag name="redis">Enable Redis storage backend via rhino</flag>
+		<flag name="sqlite">Enable embedded SQLite storage backend via rhino</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">calfonso/rusternetes</remote-id>
+	</upstream>
+</pkgmetadata>
