@@ -1,0 +1,18 @@
+--- a/src/cargo-meson.sh
++++ b/src/cargo-meson.sh
+@@ -19,6 +19,15 @@ do
+ 	esac
+ done
+ 
++if test -z "${CARGO_BUILD_TARGET:-}"
++then
++	case "${CHOST:-$(${CC:-cc} -dumpmachine 2>/dev/null)}" in
++		x86_64-*-linux-gnux32)
++			CARGO_BUILD_TARGET=x86_64-unknown-linux-gnux32
++			export CARGO_BUILD_TARGET;;
++	esac
++fi
++
+ case "$(cargo -vV | sed -n 's/^host: \(.*\)$/\1/p')" in
+ 	*-windows-msvc)
+ 		LIBNAME=gitcore.lib
