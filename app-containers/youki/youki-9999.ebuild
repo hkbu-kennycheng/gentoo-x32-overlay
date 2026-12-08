@@ -42,6 +42,9 @@ src_prepare() {
 	default
 
 	if x32_rust_is_x32; then
+		# libbpf-sys bpf_prog_load takes size_t (u32 on ILP32 x32, u64 on LP64)
+		sed -i 's/insns_cnt as u64,/insns_cnt as _,/' crates/libcgroups/src/v2/devices/bpf.rs || die
+
 		# x32_rust_patch_ring_vendor expects vendored crates under ${S}/vendor
 		local crate_dir=""
 		for crate_dir in "${ECARGO_VENDOR}" "${ECARGO_HOME}"/registry/src/*; do
