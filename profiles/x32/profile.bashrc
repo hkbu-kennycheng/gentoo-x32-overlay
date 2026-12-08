@@ -96,3 +96,24 @@ post_src_prepare() {
 	x32_post_src_prepare
 	return 0
 }
+
+x32_export_git_cargo_target() {
+	# On Gentoo x32, rustc's host triple is x86_64-unknown-linux-gnu (LP64) with
+	# the x86_64-unknown-linux-gnux32 stdlib installed. dev-vcs/git[rust] invokes
+	# cargo via src/cargo-meson.sh without setting CARGO_BUILD_TARGET, producing
+	# an LP64 libgitcore.a that fails to link against x32 C objects.
+	if [[ ${CATEGORY}/${PN} == dev-vcs/git && ${ABI} == x32 && -z ${CARGO_BUILD_TARGET} ]]; then
+		export CARGO_BUILD_TARGET="x86_64-unknown-linux-gnux32"
+		einfo "x32-overlay: exporting CARGO_BUILD_TARGET=${CARGO_BUILD_TARGET} for ${CATEGORY}/${PF}"
+	fi
+}
+
+pre_src_configure() {
+	x32_export_git_cargo_target
+	return 0
+}
+
+pre_src_compile() {
+	x32_export_git_cargo_target
+	return 0
+}
