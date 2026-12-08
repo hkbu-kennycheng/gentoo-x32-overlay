@@ -11,6 +11,7 @@ inherit cargo git-r3 toolchain-funcs x32-rust
 DESCRIPTION="OCI container runtime written in Rust"
 HOMEPAGE="https://youki-dev.github.io/youki/ https://github.com/youki-dev/youki"
 EGIT_REPO_URI="https://github.com/youki-dev/youki.git"
+EGIT_SUBMODULES=()
 
 LICENSE="Apache-2.0"
 SLOT="0"
@@ -46,6 +47,8 @@ src_prepare() {
 		for crate_dir in "${ECARGO_VENDOR}" "${ECARGO_HOME}"/registry/src/*; do
 			[[ -d ${crate_dir} ]] || continue
 			ln -sfn "${crate_dir}" "${S}/vendor" || die
+			local X32_RING_CRATE=""
+			[[ -d ${S}/vendor/ring ]] && X32_RING_CRATE="ring"
 			x32_rust_patch_ring_vendor
 			rm -f "${S}/vendor" || die
 		done
