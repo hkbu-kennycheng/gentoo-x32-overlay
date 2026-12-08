@@ -89,7 +89,7 @@ src_compile() {
 }
 
 src_install() {
-	local target_dir="$(cargo_target_dir)"
+	local target_dir="${CARGO_TARGET_DIR:-target}/${CARGO_BUILD_TARGET:+${CARGO_BUILD_TARGET}/}$(usex debug debug release)"
 
 	dobin "${target_dir}/rusternetes"
 
