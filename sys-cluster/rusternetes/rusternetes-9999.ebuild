@@ -58,7 +58,7 @@ src_prepare() {
 		local awslc
 		for awslc in "${ECARGO_VENDOR}"/aws-lc-sys "${ECARGO_VENDOR}"/aws-lc-sys-*; do
 			[[ -f ${awslc}/builder/cmake_builder.rs ]] || continue
-			sed -i 's/panic!("AWS_LC_SYS_NO_ASM only allowed for debug builds!")/cmake_cfg.define("OPENSSL_NO_ASM", "1")/' \
+			sed -i 's/panic!("AWS_LC_SYS_NO_ASM only allowed for debug builds!")/cmake_cfg.define("OPENSSL_NO_ASM", "1");/' \
 				"${awslc}/builder/cmake_builder.rs" || die
 			python3 -c 'import hashlib, json, pathlib, sys; p = pathlib.Path(sys.argv[1]); cs = p / ".cargo-checksum.json"; d = json.loads(cs.read_text()); rel = "builder/cmake_builder.rs"; d["files"][rel] = hashlib.sha256((p / rel).read_bytes()).hexdigest(); cs.write_text(json.dumps(d, separators=(",", ":")))' "${awslc}" || die
 		done
