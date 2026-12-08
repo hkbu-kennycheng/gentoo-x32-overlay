@@ -52,8 +52,9 @@ src_test() {
 }
 
 src_install() {
-	dobin "$(cargo_target_dir)/wasm-x32-cli"
-	use sightglass && dolib.so "$(cargo_target_dir)/libwasm_x32_sightglass.so"
+	local target_dir="${CARGO_TARGET_DIR:-target}/${CARGO_BUILD_TARGET:+${CARGO_BUILD_TARGET}/}$(usex debug debug release)"
+	dobin "${target_dir}/wasm-x32-cli"
+	use sightglass && dolib.so "${target_dir}/libwasm_x32_sightglass.so"
 
 	dodoc README.md docs/architecture.md docs/benchmarks.md docs/spec-conformance.md
 }
