@@ -74,8 +74,7 @@ src_compile() {
 
 	local myargs=( -p youki --bin youki --no-default-features )
 	if [[ ${#features[@]} -gt 0 ]]; then
-		local IFS=","
-		myargs+=( --features "${features[*]}" )
+		myargs+=( --features "$(IFS=,; echo "${features[*]}")" )
 	fi
 
 	cargo_src_compile "${myargs[@]}"
