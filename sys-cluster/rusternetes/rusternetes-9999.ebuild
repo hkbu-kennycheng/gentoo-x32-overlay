@@ -53,6 +53,15 @@ src_prepare() {
 			x32_rust_patch_ring_vendor
 			rm -f "${S}/vendor" || die
 		done
+
+		# Allow AWS_LC_SYS_NO_ASM=1 in release builds on x32 (LP64 x86_64 asm is incompatible with ILP32)
+		local awslc
+		for awslc in "${ECARGO_VENDOR}"/aws-lc-sys "${ECARGO_VENDOR}"/aws-lc-sys-*; do
+			[[ -f ${awslc}/builder/cmake_builder.rs ]] || continue
+			sed -i 's/panic!("AWS_LC_SYS_NO_ASM only allowed for debug builds!");/eprintln!("x32: allowing AWS_LC_SYS_NO_ASM in release build");/' \
+				"${awslc}/builder/cmake_builder.rs" || die
+			python3 -c 'import hashlib, json, pathlib, sys; p = pathlib.Path(sys.argv[1]); cs = p / ".cargo-checksum.json"; d = json.loads(cs.read_text()); rel = "builder/cmake_builder.rs"; d["files"][rel] = hashlib.sha256((p / rel).read_bytes()).hexdigest(); cs.write_text(json.dumps(d, separators=(",", ":")))' "${awslc}" || die
+		done
 	fi
 }
 
@@ -66,6 +75,7 @@ src_configure() {
 		# aws-lc-sys x86_64 assembly assumes LP64 pointers; use portable C on x32
 		export AWS_LC_SYS_NO_ASM=1
 		export AWS_LC_SYS_CMAKE_BUILDER=1
+		export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNUX32_RUSTFLAGS="-C link-arg=-fuse-ld=bfd"
 	fi
 
 	cargo_src_configure
