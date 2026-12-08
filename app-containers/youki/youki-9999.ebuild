@@ -44,6 +44,8 @@ src_prepare() {
 	if x32_rust_is_x32; then
 		# libbpf-sys bpf_prog_load takes size_t (u32 on ILP32 x32, u64 on LP64)
 		sed -i 's/insns_cnt as u64,/insns_cnt as _,/' crates/libcgroups/src/v2/devices/bpf.rs || die
+		# MsFlags::bits() is c_ulong (u32 on ILP32 x32) while mount_attr.propagation is u64
+		sed -i 's/propagation: (\*flags & !MsFlags::MS_REC)\.bits(),/propagation: (*flags \& !MsFlags::MS_REC).bits() as u64,/' crates/libcontainer/src/rootfs/mount.rs || die
 
 		# x32_rust_patch_ring_vendor expects vendored crates under ${S}/vendor
 		local crate_dir=""
