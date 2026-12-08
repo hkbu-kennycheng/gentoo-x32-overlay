@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>kennycheng@hkbu.edu.hk</email>
+		<name>Kenny Cheng</name>
+	</maintainer>
+	<use>
+		<flag name="gui">Build and install the GTK3/WebKitGTK desktop window (kiri-window) and desktop entry</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">libracoder/kiri</remote-id>
+	</upstream>
+</pkgmetadata>
