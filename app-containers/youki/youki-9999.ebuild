@@ -67,7 +67,7 @@ src_configure() {
 	export AR="$(tc-getAR)"
 	if x32_rust_is_x32; then
 		# rust-lld rejects GCC x32 TLSDESC relocations in libbpf-sys; use ld.bfd
-		export RUSTFLAGS="${RUSTFLAGS:+${RUSTFLAGS} }-C link-arg=-fuse-ld=bfd"
+		export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNUX32_RUSTFLAGS="-C link-arg=-fuse-ld=bfd"
 	fi
 
 	cargo_src_configure
