@@ -48,6 +48,8 @@ src_prepare() {
 		for crate_dir in "${ECARGO_VENDOR}" "${ECARGO_HOME}"/registry/src/*; do
 			[[ -d ${crate_dir} ]] || continue
 			ln -sfn "${crate_dir}" "${S}/vendor" || die
+			local X32_RING_CRATE=""
+			[[ -d ${S}/vendor/ring ]] && X32_RING_CRATE="ring"
 			x32_rust_patch_ring_vendor
 			rm -f "${S}/vendor" || die
 		done
