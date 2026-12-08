@@ -73,6 +73,7 @@ src_compile() {
 }
 
 src_install() {
-	dobin "$(cargo_target_dir)/youki"
+	local target_dir="${CARGO_TARGET_DIR:-target}/${CARGO_BUILD_TARGET:+${CARGO_BUILD_TARGET}/}$(usex debug debug release)"
+	dobin "${target_dir}/youki"
 	dodoc README.md
 }
