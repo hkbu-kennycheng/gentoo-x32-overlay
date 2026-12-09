@@ -7,11 +7,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a consolidated Gentoo Linux overlay (`x32-overlay`, EAPI 8) providing custom ebuilds, an overlay profile, and user patches for X32 ABI (ILP32 on x86-64) support. User-facing installation instructions are in `README.md`; this file documents internal architecture, ebuild conventions, and testing workflows.
 
 ```text
-dev-lang/rust-bin/          # Rust compiler binary ebuilds with abi_x86_x32 USE flag
+app-containers/kiri/        # Tiny Docker-compatible container runtime (x32 live ebuild)
+app-containers/youki/       # OCI container runtime written in Rust (x32 live ebuild)
+dev-lang/cork-bin/          # Lightweight JSCOnly+libuv JS runtime prebuilt binaries
+dev-lang/rust-bin/          # Rust compiler binary ebuilds (1.90.0-1.100.0) with abi_x86_x32 USE flag
+dev-lang/wasm-x32/          # Wasm interpreter/toolchain for x32
 dev-python/cryptography/    # Python cryptography with Rust extensions, x32-targeted builds
+dev-util/cargo-c/           # Cargo C-ABI helper with x32 cross-compilation target export
+dev-util/maturin/           # Maturin ebuilds (1.15.0, 1.16.0) with x32 ABI support
 gnome-base/librsvg/         # SVG rendering library with Rust components, x32 cross-compile
-dev-util/maturin/           # Maturin ebuilds with x32 ABI support
-media-libs/svt-av1/         # AV1 encoder with x32 fixes
+media-libs/svt-av1/         # AV1 encoder with x32 fixes (COMPILE_C_ONLY=ON)
+sys-cluster/rusternetes/    # Kubernetes in Rust (x32 live ebuild)
 eclass/x32-rust.eclass      # x32 Rust cross-compile helpers (env export + ring vendor patches)
 metadata/layout.conf        # Overlay config (thin-manifests, masters = gentoo, profile-bashrcs)
 profiles/                   # Overlay metadata (repo_name, eapi, profiles.desc)
@@ -24,14 +30,13 @@ profiles/x32/               # x32 profile: parent, make.defaults, package.mask/,
 - **EAPI 8** with `thin-manifests` enabled, `masters = gentoo`, and `profile-formats = portage-2 profile-bashrcs` (`metadata/layout.conf`). Manifests do not require signing for local development.
 - **`profiles/profiles.desc` + `profiles/x32/parent`**: exposes `x32-overlay:x32` (`amd64 x32 stable`) inheriting `gentoo:default/linux/amd64/23.0/x32/systemd`.
 - **`profiles/x32/make.defaults`**: sets `ABI_X86="x32 64"` (x32-native hosts still need 64-bit enabled for packages with `REQUIRED_USE="abi_x86_x32? ( abi_x86_64 )"`).
-- **`profiles/x32/package.mask/`**: masks `>x11-themes/adwaita-icon-theme-3.32.0`, `<dev-lang/ruby-3.3.0`, and unpatched upstream `dev-util/maturin-1.15.0`.
+- **`profiles/x32/package.mask/`**: masks `>x11-themes/adwaita-icon-theme-3.32.0` and `<dev-lang/ruby-3.3.0`.
 - **`profiles/x32/package.use/`**: keyword-specific USE flags (cairo/libglvnd `X`, freetype `harfbuzz`, libaom SIMD off).
-- **`profiles/x32/patches/`**: `eapply_user` layout (`patches/<category>/<pkg-version>/x32.patch`).
-  - Version-agnostic symlinks (e.g. `app-misc/jq` -> `jq-1.8.2`, `dev-lang/ruby` -> `ruby-3.3.11`) keep minor `::gentoo` bumps working.
-  - OpenMP dedup symlinks: `openmp-16.0.6` and `openmp-17.0.6` -> `../openmp-15.0.7-r2/x32.patch`; `openmp-20.1.8` -> `../openmp-20.1.7/x32.patch`.
+- **`profiles/x32/patches/`**: `eapply_user` layout (`patches/<category>/<pkg-version>/x32.patch`) carrying per-version dirs for patched `::gentoo` versions (`jq`, `b2`, `gdb`, `ruby`, `pycryptodome`, `android-tools`, `gtk`, `openmp`, `webkit-gtk`, plus version-agnostic `dev-vcs/git/x32.patch`).
 - **`profiles/x32/profile.bashrc`**:
-  - `pre_src_prepare` applies `${CATEGORY}/${P}` and `${CATEGORY}/${PN}` patches directly when `/etc/portage/patches` does not resolve to the overlay patch tree (`eapply_user` covers the symlinked case). Idempotent: a per-`${PF}` marker in `${T}` guards against double invocation from nested `src_prepare` chains, and `realpath` dedup handles `${PN}`-symlink-to-`${P}` collisions.
+  - `pre_src_prepare` applies `${CATEGORY}/${P}`, `${CATEGORY}/${P%-r*}` (so `-r*` revisions match base-version dirs), and `${CATEGORY}/${PN}` patches directly when `/etc/portage/patches` does not resolve to the overlay patch tree (`eapply_user` covers the symlinked case). Idempotent: a per-`${PF}` marker in `${T}` guards against double invocation from nested `src_prepare` chains, and `realpath` dedup avoids double-application.
   - `post_src_prepare` initializes a transient git repo in `${S}` (`x32 baseline <PF>`) when `X32_GIT_PATCH=1` for `git diff`-based patch creation.
+  - `pre_src_configure` / `pre_src_compile` export `CARGO_BUILD_TARGET=x86_64-unknown-linux-gnux32` for `dev-vcs/git` on x32.
   - **Constraint**: `/etc/portage/patches` cannot be symlinked from `src_prepare` (runs unprivileged under `FEATURES=userpriv`); it must be wired at container/system provisioning time (see `.devcontainer/Containerfile.dev`).
 
 ## Development & Container Testing Workflow

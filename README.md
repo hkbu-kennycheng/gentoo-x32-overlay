@@ -7,11 +7,17 @@ This repository consolidates the former `x32-overlay`, `etc-portage-x32`, and `g
 ## Repository Layout
 
 ```text
-dev-lang/rust-bin/          Rust binary ebuilds with abi_x86_x32 USE flag
+app-containers/kiri/        Tiny Docker-compatible container runtime (x32 live ebuild)
+app-containers/youki/       OCI container runtime written in Rust (x32 live ebuild)
+dev-lang/cork-bin/          Lightweight JSCOnly+libuv JS runtime prebuilt binaries
+dev-lang/rust-bin/          Rust binary ebuilds (1.90.0-1.100.0) with abi_x86_x32 USE flag
+dev-lang/wasm-x32/          Wasm interpreter/toolchain for x32
 dev-python/cryptography/    cryptography wheel builds for the x32 target
-dev-util/maturin/           maturin ebuild with x32 support
+dev-util/cargo-c/           Cargo C-ABI helper with x32 cross-compilation support
+dev-util/maturin/           maturin ebuilds (1.15.0, 1.16.0) with x32 support
 gnome-base/librsvg/         librsvg with x32 cross-compilation
 media-libs/svt-av1/         SVT-AV1 with x32 fixes
+sys-cluster/rusternetes/    Kubernetes in Rust (x32 live ebuild)
 eclass/x32-rust.eclass      x32 Rust helpers (env export, ring vendor patches)
 profiles/x32/               x32 profile (package.mask, package.use, patches, profile.bashrc)
 .devcontainer/              Dev container (stage4:x32-systemd) with the overlay mounted
@@ -53,11 +59,11 @@ Tested in `x32-dev-verify` (`docker.io/kennycheng/gentoo-stage4:x32-systemd`). B
 | Package | Notes |
 |---|---|
 | `app-misc/jq-1.8.2` | `x32.patch` auto-applied via `eapply_user` (`/etc/portage/patches` symlink) |
-| `dev-lang/rust-bin-1.96.1` | Multilib std lands under `/opt/rust-bin-1.96.1/lib/rustlib`; `rustc --target x86_64-unknown-linux-gnux32` emits x32 ELF |
-| `dev-util/maturin-1.14.1` | `x32-rust.eclass` patches vendored `ring-0.17.14` for ILP32; upstream `maturin-1.15.0` is masked in `profiles/x32/package.mask/maturin` |
-| `dev-python/cryptography-49.0.0` | Built with per-impl wheel dirs (`${T}/wheels-${EPYTHON}`); `import cryptography` and RSA keygen verified |
-| `media-libs/svt-av1-4.1.0` | Built with `COMPILE_C_ONLY=ON`; `/usr/libx32/libSvtAv1Enc.so.4.1.0` verified as x32 ELF |
-| `gnome-base/librsvg-2.58.5-r1` | Uses `x32-rust.eclass`; `/usr/libx32/librsvg-2.so.2.50.0` and `/usr/bin/rsvg-convert` verified as x32 ELF |
+| `dev-lang/rust-bin` | Multilib std lands under `/opt/rust-bin-${SLOT}/lib/rustlib`; `rustc --target x86_64-unknown-linux-gnux32` emits x32 ELF |
+| `dev-util/maturin` | `x32-rust.eclass` patches vendored `ring` for ILP32; overlay carries ebuilds matching current `::gentoo` versions |
+| `dev-python/cryptography` | Built with per-impl wheel dirs (`${T}/wheels-${EPYTHON}`); `import cryptography` and RSA keygen verified |
+| `media-libs/svt-av1` | Built with `COMPILE_C_ONLY=ON`; `/usr/libx32/libSvtAv1Enc.so.*` verified as x32 ELF |
+| `gnome-base/librsvg` | Uses `x32-rust.eclass`; `/usr/libx32/librsvg-2.so.*` and `/usr/bin/rsvg-convert` verified as x32 ELF |
 
 > **Note:** On an x32-native host, `rust-bin` with `ABI_X86="x32 64"` has no standalone std tarball for the non-native x86_64 ABI; the ebuild skips it with `ewarn` while the native pass installs the full toolchain.
 
