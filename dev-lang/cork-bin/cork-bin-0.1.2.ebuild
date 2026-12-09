@@ -22,6 +22,18 @@ KEYWORDS="~amd64"
 IUSE="abi_x86_x32 +npm static"
 RESTRICT="strip"
 
+RDEPEND="
+	abi_x86_x32? (
+		!static? (
+			app-arch/brotli:0/1
+			app-arch/zstd:0/1
+			dev-libs/icu:0/78
+			dev-libs/openssl:0/3
+			virtual/zlib:0/1
+		)
+	)
+"
+
 QA_PREBUILT="opt/${PN}/bin/cork"
 
 src_unpack() {
