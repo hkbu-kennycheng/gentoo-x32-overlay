@@ -54,6 +54,6 @@ src_install() {
 		doins -r lib/node_modules
 	fi
 
-	dosym "../opt/${PN}/bin/cork" /usr/bin/cork
+	dosym -r "/opt/${PN}/bin/cork" /usr/bin/cork
 	dodoc README.md
 }
