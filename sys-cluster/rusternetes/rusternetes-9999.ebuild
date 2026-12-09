@@ -81,6 +81,16 @@ src_prepare() {
 			    if s2 != s:
 			        cc_rs.write_text(s2)
 			        d["files"]["builder/cc_builder.rs"] = hashlib.sha256(cc_rs.read_bytes()).hexdigest()
+			gr_h = p / "aws-lc/crypto/rand_extra/getrandom_fillin.h"
+			if gr_h.is_file():
+			    s = gr_h.read_text()
+			    s2 = s.replace(
+			        '#if defined(OPENSSL_X86_64)\n#define EXPECTED_NR_getrandom 318',
+			        '#if defined(OPENSSL_X86_64)\n#if defined(__ILP32__)\n#define EXPECTED_NR_getrandom (0x40000000 + 318)\n#else\n#define EXPECTED_NR_getrandom 318\n#endif',
+			    )
+			    if s2 != s:
+			        gr_h.write_text(s2)
+			        d["files"]["aws-lc/crypto/rand_extra/getrandom_fillin.h"] = hashlib.sha256(gr_h.read_bytes()).hexdigest()
 			cs.write_text(json.dumps(d, separators=(",", ":")))
 			EOF
 		done
