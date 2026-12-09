@@ -33,7 +33,9 @@ QA_FLAGS_IGNORED="
 
 src_unpack() {
 	git-r3_src_unpack
+	pushd "${S}" >/dev/null || die
 	cargo_live_src_unpack
+	popd >/dev/null || die
 }
 
 src_prepare() {
@@ -41,9 +43,15 @@ src_prepare() {
 
 	if x32_rust_is_x32; then
 		# x32_rust_patch_ring_vendor expects vendored crates under ${S}/vendor
-		ln -sfn "${ECARGO_VENDOR}" "${S}/vendor" || die
-		x32_rust_patch_ring_vendor
-		rm -f "${S}/vendor" || die
+		local crate_dir=""
+		for crate_dir in "${ECARGO_VENDOR}" "${ECARGO_HOME}"/registry/src/*; do
+			[[ -d ${crate_dir} ]] || continue
+			ln -sfn "${crate_dir}" "${S}/vendor" || die
+			local X32_RING_CRATE=""
+			[[ -d ${S}/vendor/ring ]] && X32_RING_CRATE="ring"
+			x32_rust_patch_ring_vendor
+			rm -f "${S}/vendor" || die
+		done
 	fi
 }
 
@@ -56,7 +64,7 @@ src_compile() {
 	cargo_src_compile -p kiri --bin kiri --bin kiri-docker-socket
 
 	if use gui; then
-		local target_dir="$(cargo_target_dir)"
+		local target_dir="${CARGO_TARGET_DIR:-target}/${CARGO_BUILD_TARGET:+${CARGO_BUILD_TARGET}/}$(usex debug debug release)"
 		cp "${target_dir}/kiri" "${T}/kiri" || die
 		cp "${target_dir}/kiri-docker-socket" "${T}/kiri-docker-socket" || die
 
@@ -81,7 +89,7 @@ src_install() {
 				newicon -s "${size}" "brand/icon/png/kiri-app-icon-${size}.png" kiri.png
 		done
 	else
-		local target_dir="$(cargo_target_dir)"
+		local target_dir="${CARGO_TARGET_DIR:-target}/${CARGO_BUILD_TARGET:+${CARGO_BUILD_TARGET}/}$(usex debug debug release)"
 		dobin "${target_dir}/kiri" "${target_dir}/kiri-docker-socket"
 	fi
 
