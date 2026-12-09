@@ -57,10 +57,32 @@ src_prepare() {
 		# Allow AWS_LC_SYS_NO_ASM=1 in release builds on x32 (LP64 x86_64 asm is incompatible with ILP32)
 		local awslc
 		for awslc in "${ECARGO_VENDOR}"/aws-lc-sys "${ECARGO_VENDOR}"/aws-lc-sys-*; do
-			[[ -f ${awslc}/builder/cmake_builder.rs ]] || continue
-			sed -i 's/panic!("AWS_LC_SYS_NO_ASM only allowed for debug builds!")/cmake_cfg.define("OPENSSL_NO_ASM", "1");/' \
-				"${awslc}/builder/cmake_builder.rs" || die
-			python3 -c 'import hashlib, json, pathlib, sys; p = pathlib.Path(sys.argv[1]); cs = p / ".cargo-checksum.json"; d = json.loads(cs.read_text()); rel = "builder/cmake_builder.rs"; d["files"][rel] = hashlib.sha256((p / rel).read_bytes()).hexdigest(); cs.write_text(json.dumps(d, separators=(",", ":")))' "${awslc}" || die
+			[[ -d ${awslc}/builder ]] || continue
+			python3 - "${awslc}" <<-'EOF' || die
+			import hashlib, json, pathlib, re, sys
+			p = pathlib.Path(sys.argv[1])
+			cs = p / ".cargo-checksum.json"
+			d = json.loads(cs.read_text())
+			cmake_rs = p / "builder/cmake_builder.rs"
+			if cmake_rs.is_file():
+			    s = cmake_rs.read_text()
+			    s2 = s.replace('panic!("AWS_LC_SYS_NO_ASM only allowed for debug builds!")', 'cmake_cfg.define("OPENSSL_NO_ASM", "1");')
+			    if s2 != s:
+			        cmake_rs.write_text(s2)
+			        d["files"]["builder/cmake_builder.rs"] = hashlib.sha256(cmake_rs.read_bytes()).hexdigest()
+			cc_rs = p / "builder/cc_builder.rs"
+			if cc_rs.is_file():
+			    s = cc_rs.read_text()
+			    s2 = re.sub(
+			        r'assert!\(\s*!is_no_asm\(\),\s*"AWS_LC_SYS_NO_ASM only allowed for debug builds!"\s*\);',
+			        'if is_no_asm() { build_options.push(BuildOption::define("OPENSSL_NO_ASM", "1")); }',
+			        s,
+			    )
+			    if s2 != s:
+			        cc_rs.write_text(s2)
+			        d["files"]["builder/cc_builder.rs"] = hashlib.sha256(cc_rs.read_bytes()).hexdigest()
+			cs.write_text(json.dumps(d, separators=(",", ":")))
+			EOF
 		done
 	fi
 }
