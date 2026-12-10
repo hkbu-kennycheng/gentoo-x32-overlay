@@ -1,0 +1,21 @@
+Work around GCC 4 GiB virtual address space exhaustion on 32-bit/x32 hosts
+when compiling RISCVInstructionSelector.cpp (llvm/llvm-project#230790).
+
+In LLVM 23+, RISCVGenGlobalISel.inc (~84 MB) causes x32 cc1plus at -O2 to
+exceed the 4 GiB virtual address space limit ("virtual memory exhausted:
+Cannot allocate memory"). Compiling this single translation unit at -O1
+with aggressive GGC thresholds keeps peak RSS around ~1.6 GiB on both
+abi_x86_64 (-m64) and abi_x86_x32 (-mx32) builds.
+
+--- a/llvm/lib/Target/RISCV/CMakeLists.txt
++++ b/llvm/lib/Target/RISCV/CMakeLists.txt
+@@ -101,3 +101,9 @@
+ add_subdirectory(MCTargetDesc)
+ add_subdirectory(MCA)
+ add_subdirectory(TargetInfo)
++
++if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
++  set_source_files_properties(GISel/RISCVInstructionSelector.cpp PROPERTIES
++    COMPILE_OPTIONS "-O1;--param;ggc-min-expand=1;--param;ggc-min-heapsize=4096"
++  )
++endif()
