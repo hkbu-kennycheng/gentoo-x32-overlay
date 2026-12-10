@@ -3,7 +3,7 @@
 
 EAPI=8
 
-DESCRIPTION="Lightweight Node.js-compatible JavaScript runtime (JSCOnly + libuv) for Linux x32 and x86_64"
+DESCRIPTION="Lightweight Node.js-compatible JS runtime (JSCOnly + libuv + wasm-x32)"
 HOMEPAGE="https://github.com/hkbu-kennycheng/cork"
 SRC_URI="
 	abi_x86_x32? (
